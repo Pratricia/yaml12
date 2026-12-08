@@ -1,0 +1,10 @@
+name: yaml12
+version: 0.1.0
+meta:
+  tags:
+    - yaml
+    - parser
+  flow: {a: 1, b: [x, y]}
+base: &b
+  x: 1
+copy: *b

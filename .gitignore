@@ -1,6 +1,9 @@
-.DS_Store
+﻿.DS_Store
 _build/
 target/
 target
 .mooncakes/
 .moonagent/
+tests/yaml-test-suite/
+tests/yaml-test-suite-data/
+
