@@ -4,9 +4,9 @@ A YAML 1.2 core parser and emitter for MoonBit.
 
 > Status: core implementation. Block and flow collections, quoted scalars,
 > anchors/aliases, tags, multi-document streams, merge keys, and YAML/JSON
-> emitters are implemented and covered by unit tests. On the official
-> `yaml-test-suite` (data-2022-01-17) valid-case acceptance is 246/255 (96.5%).
-> Strict rejection of invalid YAML and block scalars (`|`, `>`) are next.
+> emitters and block scalars (`|`, `>`) are implemented and covered by unit
+> tests. On the official `yaml-test-suite` (data-2022-01-17) valid-case
+> acceptance is 246/255 (96.5%). Strict rejection of invalid YAML is next.
 
 ## Why
 

@@ -13,6 +13,7 @@ pub enum YamlValue {
 priv struct Line {
   indent : Int32
   text : String
+  raw : String
 }
 
 ///|
@@ -29,7 +30,11 @@ pub fn parse_all(input : String) -> Array[YamlValue] raise {
   let lines = preprocess(input)
   let parser = { lines, pos: 0, anchors: [], }
   let docs : Array[YamlValue] = []
-  while parser.pos < parser.lines.length() {
+  while true {
+    skip_blank(parser)
+    if parser.pos >= parser.lines.length() {
+      break
+    }
     let line = parser.lines[parser.pos]
     if line.text == "---" || line.text == "..." {
       parser.pos = parser.pos + 1
@@ -56,12 +61,10 @@ pub fn parse(input : String) -> YamlValue raise {
 fn preprocess(input : String) -> Array[Line] {
   let out : Array[Line] = []
   for raw in input.split("\n") {
-    let without_comment = strip_comment(raw.to_owned())
+    let raw_text = raw.to_owned()
+    let without_comment = strip_comment(raw_text)
     let text = without_comment.trim().to_owned()
-    if text.is_empty() {
-      continue
-    }
-    out.push({ indent: indent_of(without_comment), text, })
+    out.push({ indent: indent_of(raw_text), text, raw: raw_text, })
   }
   out
 }
@@ -130,7 +133,16 @@ fn slice(chars : Array[Char], start : Int32, end : Int32) -> String {
 }
 
 ///|
+fn skip_blank(parser : Parser) -> Unit {
+  while parser.pos < parser.lines.length() &&
+        parser.lines[parser.pos].text.is_empty() {
+    parser.pos = parser.pos + 1
+  }
+}
+
+///|
 fn parse_node(parser : Parser, indent : Int32) -> YamlValue raise {
+  skip_blank(parser)
   if parser.pos >= parser.lines.length() {
     return Null
   }
@@ -154,7 +166,11 @@ fn parse_node(parser : Parser, indent : Int32) -> YamlValue raise {
 ///|
 fn parse_mapping(parser : Parser, indent : Int32) -> YamlValue raise {
   let entries : Array[(String, YamlValue)] = []
-  while parser.pos < parser.lines.length() {
+  while true {
+    skip_blank(parser)
+    if parser.pos >= parser.lines.length() {
+      break
+    }
     let line = parser.lines[parser.pos]
     if line.indent != indent {
       break
@@ -191,7 +207,11 @@ fn parse_mapping(parser : Parser, indent : Int32) -> YamlValue raise {
 ///|
 fn parse_sequence(parser : Parser, indent : Int32) -> YamlValue raise {
   let items : Array[YamlValue] = []
-  while parser.pos < parser.lines.length() {
+  while true {
+    skip_blank(parser)
+    if parser.pos >= parser.lines.length() {
+      break
+    }
     let line = parser.lines[parser.pos]
     if line.indent != indent {
       break
@@ -284,6 +304,9 @@ fn parse_value(
   indent : Int32,
 ) -> YamlValue raise {
   let trimmed = text.trim().to_owned()
+  if trimmed.has_prefix("|") || trimmed.has_prefix(">") {
+    return parse_block_scalar(parser, trimmed, indent)
+  }
   if trimmed.has_prefix("&") {
     let (name, rest) = split_anchor(trimmed)
     let value = if rest.is_empty() {
@@ -777,5 +800,94 @@ fn scalar_text(text : String) -> String {
     "\"" + escape_json(text) + "\""
   } else {
     text
+  }
+}
+
+///|
+fn strip_indent(raw : String, n : Int32) -> String {
+  let chars = raw.to_array()
+  let mut i = 0
+  while i < n && i < chars.length() && chars[i] == ' ' {
+    i = i + 1
+  }
+  slice(chars, i, chars.length())
+}
+
+///|
+fn trim_trailing_newlines(text : String) -> String {
+  let chars = text.to_array()
+  let mut end = chars.length()
+  while end > 0 && (chars[end - 1] == '\n' || chars[end - 1] == '\r') {
+    end = end - 1
+  }
+  slice(chars, 0, end)
+}
+
+///|
+fn parse_block_scalar(
+  parser : Parser,
+  header : String,
+  parent_indent : Int32,
+) -> YamlValue {
+  let folded = header.has_prefix(">")
+  let strip = header.contains("-")
+  let mut i = parser.pos
+  let mut content_indent : Int32 = 999
+  while i < parser.lines.length() {
+    let line = parser.lines[i]
+    if line.text.is_empty() {
+      i = i + 1
+      continue
+    }
+    if line.indent <= parent_indent {
+      break
+    }
+    if line.indent < content_indent {
+      content_indent = line.indent
+    }
+    i = i + 1
+  }
+  let end = i
+  let body : Array[String] = []
+  let mut j = parser.pos
+  while j < end {
+    let line = parser.lines[j]
+    if line.text.is_empty() {
+      body.push("")
+    } else {
+      body.push(strip_indent(line.raw, content_indent))
+    }
+    j = j + 1
+  }
+  parser.pos = end
+  let mut text = ""
+  if folded {
+    let mut prev_blank = true
+    for line in body {
+      if line.is_empty() {
+        text = text + "\n"
+        prev_blank = true
+      } else {
+        if !prev_blank {
+          text = text + " "
+        }
+        text = text + line
+        prev_blank = false
+      }
+    }
+  } else {
+    let mut first = true
+    for line in body {
+      if !first {
+        text = text + "\n"
+      }
+      first = false
+      text = text + line
+    }
+  }
+  if strip {
+    Scalar(trim_trailing_newlines(text))
+  } else {
+    Scalar(trim_trailing_newlines(text) + "\n")
   }
 }

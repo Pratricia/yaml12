@@ -158,3 +158,38 @@ test "merge key with explicit override" {
     _ => fail("expected scalar")
   }
 }
+
+///|
+test "literal block scalar" {
+  let root = mapping_of(@yaml12.parse("script: |\n  line one\n  line two\n"))
+  match field(root, "script") {
+    Scalar(text) => assert_eq(text, "line one\nline two\n")
+    _ => fail("expected scalar")
+  }
+}
+
+///|
+test "folded block scalar" {
+  let root = mapping_of(@yaml12.parse("text: >\n  hello\n  world\n"))
+  match field(root, "text") {
+    Scalar(text) => assert_eq(text, "hello world\n")
+    _ => fail("expected scalar")
+  }
+}
+
+///|
+test "strip chomping" {
+  let root = mapping_of(@yaml12.parse("text: |-\n  a\n  b\n"))
+  match field(root, "text") {
+    Scalar(text) => assert_eq(text, "a\nb")
+    _ => fail("expected scalar")
+  }
+}
+
+///|
+test "bare scalar document" {
+  match @yaml12.parse("hello") {
+    Scalar(text) => assert_eq(text, "hello")
+    _ => fail("expected scalar document")
+  }
+}
