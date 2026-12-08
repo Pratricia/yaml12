@@ -95,6 +95,25 @@ moon run cmd/main -- "name: yaml12"
 moon test
 ```
 
+## Examples
+
+Real-world samples live in `examples/`:
+
+- `examples/kubernetes.yaml`
+- `examples/docker-compose.yaml`
+- `examples/ci.yaml`
+
+Check them with:
+
+```bash
+powershell -ExecutionPolicy Bypass -File scripts/check-examples.ps1
+```
+
+## Design
+
+- `docs/design.md`: parser pipeline, indentation, anchors, block scalars
+- `docs/roadmap.md`: strict error detection, YAML 1.1 types, conformance targets
+
 ## Conformance
 
 ```bash
