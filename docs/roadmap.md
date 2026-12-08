@@ -14,6 +14,7 @@
 - CLI
 - 34 个单元测试
 - 官方 yaml-test-suite 跑分脚本
+- 发布到 mooncakes.io（0.1.0）
 
 ## 下一阶段
 
@@ -40,11 +41,7 @@
    - 有效用例已达 98.4%（251/255）
    - 总体目标 85%（当前 75.4%，瓶颈在无效用例拒绝）
 
-6. **发布到 mooncakes.io**
-   - `moon publish`
-   - 提供 `moon add Pratricia/yaml12`
-
-7. **CLI 增强**
+6. **CLI 增强**
    - 从 stdin 读取
    - 从文件读取
    - `--yaml` / `--json` 输出开关

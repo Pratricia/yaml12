@@ -11,6 +11,7 @@ configuration files actually use.
 - 34 unit tests, all passing
 - `moon check --deny-warn`, `moon fmt`, `moon test` clean
 - GitHub Actions green
+- published on mooncakes.io as `Pratricia/yaml12@0.1.0`
 - `yaml-test-suite` (data-2022-01-17): valid 251/255 (98.4%), overall
   251/333 (75.4%)
 
@@ -30,6 +31,14 @@ keys (`? key`) are not supported. Both are documented in `docs/roadmap.md`.
 | block scalars `\|` / `>` | no | yes |
 | output | JSON direction | YAML + JSON |
 | official test suite | not run | valid 98.4%, overall 75.4% |
+
+## Install
+
+```bash
+moon add Pratricia/yaml12
+```
+
+Published on mooncakes.io: https://mooncakes.io/docs/Pratricia/yaml12
 
 ## Features
 
@@ -154,6 +163,7 @@ Out of scope:
 | README with usage and examples | yes |
 | CI covers check / build / test | yes |
 | runnable example | yes |
+| published to mooncakes.io | yes (`0.1.0`) |
 | OSI license | Apache-2.0 |
 
 ## License
