@@ -193,3 +193,18 @@ test "bare scalar document" {
     _ => fail("expected scalar document")
   }
 }
+
+///|
+test "json escapes quotes and backslashes" {
+  let json = @yaml12.to_json(@yaml12.parse("a: 'x\"y'\nb: 'c\\d'\n"))
+  assert_eq(json, "{\"a\":\"x\\\"y\",\"b\":\"c\\\\d\"}")
+}
+
+///|
+test "yaml round-trip preserves nested mapping" {
+  let text = "a:\n  b: 1\n  c:\n    - x\n    - y\n"
+  let original = @yaml12.to_json(@yaml12.parse(text))
+  let emitted = @yaml12.to_yaml(@yaml12.parse(text))
+  let again = @yaml12.to_json(@yaml12.parse(emitted))
+  assert_eq(again, original)
+}
