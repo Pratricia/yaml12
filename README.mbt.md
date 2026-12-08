@@ -1,6 +1,6 @@
 # yaml12
 
-A full YAML 1.2 parser and emitter for MoonBit.
+A YAML 1.2 core parser and emitter for MoonBit.
 
 > Status: core implementation. Block and flow collections, quoted scalars,
 > anchors/aliases, tags, multi-document streams, merge keys, and YAML/JSON
@@ -22,8 +22,9 @@ That is enough for simple JSON-like data, but not for real configuration
 files: Kubernetes manifests, Docker Compose, CI configs and multi-environment
 settings all rely on those features.
 
-`yaml12` fills that gap: it targets the YAML 1.2 specification and uses the
-official `yaml-test-suite` as an objective acceptance measure.
+`yaml12` fills that gap: it implements the YAML 1.2 core schema plus the
+features real configs need, and uses the official `yaml-test-suite` as an
+objective measure for the conformance work that follows.
 
 ## Proposal
 
