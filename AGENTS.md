@@ -51,3 +51,13 @@ You can browse and install extra skills here:
   scientific computations), prefer assertion tests. You can use
   `moon coverage analyze > uncovered.log` to see which parts of your code are
   not covered by tests.
+## Project quickstart
+
+- Check: `moon check --deny-warn`
+- Test: `moon test` (34 tests)
+- CLI: `moon run cmd/main -- "name: yaml12"`
+- Example check: `powershell -ExecutionPolicy Bypass -File scripts/check-examples.ps1`
+- Conformance: `powershell -ExecutionPolicy Bypass -File scripts/conformance.ps1`
+
+The parser lives in `yaml12.mbt`; black-box tests in `yaml12_test.mbt`,
+white-box helper tests in `yaml12_wbtest.mbt`, design notes in `docs/`.
