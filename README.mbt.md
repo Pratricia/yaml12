@@ -1,4 +1,4 @@
-﻿# yaml12
+# yaml12
 
 A full-featured YAML 1.2 parser and emitter for MoonBit.
 
