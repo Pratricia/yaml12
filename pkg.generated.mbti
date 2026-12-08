@@ -2,15 +2,23 @@
 package "Pratricia/yaml12"
 
 // Values
-pub fn parse(String) -> Array[(String, YamlValue)] raise
+pub fn parse(String) -> YamlValue raise
 
-pub fn render(Array[(String, YamlValue)]) -> String
+pub fn parse_all(String) -> Array[YamlValue] raise
+
+pub fn to_json(YamlValue) -> String
+
+pub fn to_yaml(YamlValue) -> String
 
 // Errors
 
 // Types and methods
 pub enum YamlValue {
+  Null
   Scalar(String)
+  Sequence(Array[YamlValue])
+  Mapping(Array[(String, YamlValue)])
+  Tagged(String, YamlValue)
 }
 
 // Type aliases

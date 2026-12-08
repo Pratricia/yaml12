@@ -2,9 +2,10 @@
 
 A full YAML 1.2 parser and emitter for MoonBit.
 
-> Status: early demo. The current code parses a flat `key: value` mapping.
-> Nested mappings, sequences, anchors/aliases, tags and multi-document
-> parsing are next.
+> Status: core implementation. Block and flow collections, quoted scalars,
+> anchors/aliases, tags, multi-document streams, merge keys, and YAML/JSON
+> emitters are implemented and covered by unit tests. Block scalars (`|`, `>`)
+> and full `yaml-test-suite` conformance are next.
 
 ## Why
 
