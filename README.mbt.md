@@ -1,6 +1,9 @@
 # yaml12
 
-A YAML 1.2 core parser and emitter for MoonBit.
+A full-featured YAML 1.2 parser and emitter for MoonBit.
+
+If the existing `moonbit-community/yaml` is the simplified version, `yaml12`
+is the complete counterpart.
 
 > Status: core implementation. Block and flow collections, quoted scalars,
 > anchors/aliases, tags, multi-document streams, merge keys, and YAML/JSON
@@ -32,7 +35,9 @@ objective measure for the conformance work that follows.
 ### Pain point and ecosystem position
 
 MoonBit has parsers and JSON Schema validators, but no full YAML 1.2
-implementation. The existing package is explicitly a JSON-oriented subset.
+implementation. The existing package is explicitly a JSON-oriented subset:
+the simplified version. `yaml12` is the complete version that covers the
+features real configuration files need.
 `yaml12` is not a re-implementation of the same subset; it adds the spec
 features that real configuration files need.
 
