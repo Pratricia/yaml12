@@ -9,18 +9,18 @@
 //   "moonbitlang/x@0.4.6",
 // }
 
-name = "username/yaml12"
+name = "Pratricia/yaml12"
 
 version = "0.1.0"
 
 readme = "README.mbt.md"
 
-repository = ""
+repository = "https://github.com/Pratricia/yaml12"
 
 license = "Apache-2.0"
 
-keywords = [ ]
+keywords = [ "yaml", "parser", "config" ]
 
 preferred_target = "wasm"
 
-description = ""
+description = "A full YAML 1.2 parser and emitter for MoonBit"
