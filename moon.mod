@@ -1,4 +1,4 @@
-// Learn more about moon.mod configuration:
+﻿// Learn more about moon.mod configuration:
 // https://docs.moonbitlang.com/en/latest/toolchain/moon/module.html
 //
 // To add a dependency, run this command in your terminal:
@@ -23,4 +23,5 @@ keywords = [ "yaml", "parser", "config" ]
 
 preferred_target = "wasm"
 
-description = "A full YAML 1.2 parser and emitter for MoonBit"
+description = "A full-featured YAML 1.2 parser and emitter for MoonBit"
+
