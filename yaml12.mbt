@@ -40,6 +40,13 @@ pub fn parse_all(input : String) -> Array[YamlValue] raise {
       parser.pos = parser.pos + 1
       continue
     }
+    if line.text.has_prefix("--- ") {
+      parser.lines[parser.pos] = {
+        indent: line.indent,
+        text: line.text[4:].trim().to_owned(),
+        raw: line.raw,
+      }
+    }
     docs.push(parse_node(parser, line.indent))
   }
   docs
@@ -61,7 +68,13 @@ pub fn parse(input : String) -> YamlValue raise {
 fn preprocess(input : String) -> Array[Line] {
   let out : Array[Line] = []
   for raw in input.split("\n") {
-    let raw_text = raw.to_owned()
+    let raw_chars = raw.to_array()
+    let raw_text = if raw_chars.length() > 0 &&
+      raw_chars[raw_chars.length() - 1] == '\r' {
+      slice(raw_chars, 0, raw_chars.length() - 1)
+    } else {
+      raw.to_owned()
+    }
     let without_comment = strip_comment(raw_text)
     let text = without_comment.trim().to_owned()
     out.push({ indent: indent_of(raw_text), text, raw: raw_text, })
@@ -159,7 +172,7 @@ fn parse_node(parser : Parser, indent : Int32) -> YamlValue raise {
     parse_mapping(parser, line.indent)
   } else {
     parser.pos = parser.pos + 1
-    parse_inline(parser, line.text)
+    parse_value(parser, line.text, line.indent)
   }
 }
 
@@ -234,11 +247,16 @@ fn parse_sequence(parser : Parser, indent : Int32) -> YamlValue raise {
       }
     } else if find_key_colon(rest) >= 0 &&
       !rest.has_prefix("[") &&
-      !rest.has_prefix("{") {
+      !rest.has_prefix("{") &&
+      !rest.has_prefix("&") &&
+      !rest.has_prefix("!") &&
+      !rest.has_prefix("*") &&
+      !rest.has_prefix("|") &&
+      !rest.has_prefix(">") {
       // "- key: value" starts an inline mapping; subsequent keys are indented by 2.
       items.push(parse_inline_mapping(parser, rest, indent + 2))
     } else {
-      items.push(parse_inline(parser, rest))
+      items.push(parse_value(parser, rest, indent))
     }
   }
   Sequence(items)
@@ -309,7 +327,20 @@ fn parse_value(
   }
   if trimmed.has_prefix("&") {
     let (name, rest) = split_anchor(trimmed)
-    let value = if rest.is_empty() {
+    let inner = if rest.has_prefix("!") {
+      let (tag, after) = split_tag(rest)
+      let node = if after.is_empty() {
+        if parser.pos < parser.lines.length() &&
+          parser.lines[parser.pos].indent > indent {
+          parse_node(parser, parser.lines[parser.pos].indent)
+        } else {
+          Null
+        }
+      } else {
+        parse_inline(parser, after)
+      }
+      Tagged(tag, node)
+    } else if rest.is_empty() {
       if parser.pos < parser.lines.length() &&
         parser.lines[parser.pos].indent > indent {
         parse_node(parser, parser.lines[parser.pos].indent)
@@ -319,21 +350,38 @@ fn parse_value(
     } else {
       parse_inline(parser, rest)
     }
-    parser.anchors.push((name, value))
-    value
+    parser.anchors.push((name, inner))
+    inner
   } else if trimmed.has_prefix("!") {
     let (tag, rest) = split_tag(trimmed)
-    let value = if rest.is_empty() {
-      if parser.pos < parser.lines.length() &&
-        parser.lines[parser.pos].indent > indent {
-        parse_node(parser, parser.lines[parser.pos].indent)
+    if rest.has_prefix("&") {
+      let (name, after) = split_anchor(rest)
+      let value = if after.is_empty() {
+        if parser.pos < parser.lines.length() &&
+          parser.lines[parser.pos].indent > indent {
+          parse_node(parser, parser.lines[parser.pos].indent)
+        } else {
+          Null
+        }
       } else {
-        Null
+        parse_inline(parser, after)
       }
+      let tagged = Tagged(tag, value)
+      parser.anchors.push((name, tagged))
+      tagged
     } else {
-      parse_inline(parser, rest)
+      let value = if rest.is_empty() {
+        if parser.pos < parser.lines.length() &&
+          parser.lines[parser.pos].indent > indent {
+          parse_node(parser, parser.lines[parser.pos].indent)
+        } else {
+          Null
+        }
+      } else {
+        parse_inline(parser, rest)
+      }
+      Tagged(tag, value)
     }
-    Tagged(tag, value)
   } else {
     parse_inline(parser, trimmed)
   }

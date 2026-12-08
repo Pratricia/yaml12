@@ -253,3 +253,61 @@ test "multi document second document" {
     _ => fail("expected scalar")
   }
 }
+
+///|
+test "crlf input has no carriage returns" {
+  let root = mapping_of(
+    @yaml12.parse("script: |\r\n  line one\r\n  line two\r\n"),
+  )
+  match field(root, "script") {
+    Scalar(text) => assert_eq(text, "line one\nline two\n")
+    _ => fail("expected scalar")
+  }
+}
+
+///|
+test "anchors on sequence items" {
+  let root = mapping_of(
+    @yaml12.parse("items:\n  - &a one\n  - &b two\n  - *a\n  - *b\n"),
+  )
+  let items = sequence_of(field(root, "items"))
+  assert_eq(items.length(), 4)
+  match items[2] {
+    Scalar(text) => assert_eq(text, "one")
+    _ => fail("expected scalar")
+  }
+}
+
+///|
+test "tag followed by anchor" {
+  let root = mapping_of(
+    @yaml12.parse("anchored: !local &anchor value\nalias: *anchor\n"),
+  )
+  match field(root, "alias") {
+    Tagged(tag, inner) => {
+      assert_eq(tag, "!local")
+      match inner {
+        Scalar(text) => assert_eq(text, "value")
+        _ => fail("expected scalar")
+      }
+    }
+    _ => fail("expected tagged value")
+  }
+}
+
+///|
+test "document level block scalar" {
+  match @yaml12.parse(">\n folded\n line\n") {
+    Scalar(text) => assert_eq(text, "folded line\n")
+    _ => fail("expected scalar document")
+  }
+}
+
+///|
+test "document marker with inline content" {
+  let root = mapping_of(@yaml12.parse("--- a: 1\n"))
+  match field(root, "a") {
+    Scalar(text) => assert_eq(text, "1")
+    _ => fail("expected scalar")
+  }
+}

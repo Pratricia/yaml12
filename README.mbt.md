@@ -8,14 +8,14 @@ configuration files actually use.
 
 ## Status
 
-- 22 unit tests, all passing
+- 34 unit tests, all passing
 - `moon check --deny-warn`, `moon fmt`, `moon test` clean
 - GitHub Actions green
-- `yaml-test-suite` (data-2022-01-17): valid 246/255 (96.5%), overall
-  246/333 (73.9%)
+- `yaml-test-suite` (data-2022-01-17): valid 251/255 (98.4%), overall
+  251/333 (75.4%)
 
-Known limitation: invalid YAML rejection is not strict yet. This is documented
-in `docs/roadmap.md`.
+Known limitations: invalid YAML rejection is not strict yet, and complex
+keys (`? key`) are not supported. Both are documented in `docs/roadmap.md`.
 
 ## Simplified vs complete
 
@@ -29,7 +29,7 @@ in `docs/roadmap.md`.
 | merge key | no | yes |
 | block scalars `\|` / `>` | no | yes |
 | output | JSON direction | YAML + JSON |
-| official test suite | not run | valid 96.5%, overall 73.9% |
+| official test suite | not run | valid 98.4%, overall 75.4% |
 
 ## Features
 
@@ -90,9 +90,9 @@ Against `yaml-test-suite` `data-2022-01-17` (333 cases):
 
 | Set | Pass | Total |
 |---|---|---|
-| valid YAML accepted | 246 | 255 |
+| valid YAML accepted | 251 | 255 |
 | invalid YAML rejected | 0 | 78 |
-| overall | 246 | 333 (73.9%) |
+| overall | 251 | 333 (75.4%) |
 
 The parser is intentionally lenient today: it accepts most valid documents,
 but does not yet reject every invalid one.

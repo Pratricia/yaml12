@@ -1,4 +1,4 @@
-﻿# yaml12 Roadmap
+# yaml12 Roadmap
 
 ## 已完成
 
@@ -12,7 +12,7 @@
 - merge key
 - YAML / JSON 输出
 - CLI
-- 22 个单元测试
+- 34 个单元测试
 - 官方 yaml-test-suite 跑分脚本
 
 ## 下一阶段
