@@ -208,3 +208,48 @@ test "yaml round-trip preserves nested mapping" {
   let again = @yaml12.to_json(@yaml12.parse(emitted))
   assert_eq(again, original)
 }
+
+///|
+test "nested flow collections" {
+  let root = mapping_of(@yaml12.parse("v: [{a: 1}, {b: [2, 3]}]\n"))
+  let items = sequence_of(field(root, "v"))
+  assert_eq(items.length(), 2)
+  let first = mapping_of(items[0])
+  match field(first, "a") {
+    Scalar(text) => assert_eq(text, "1")
+    _ => fail("expected scalar")
+  }
+}
+
+///|
+test "tag with flow mapping" {
+  let root = mapping_of(@yaml12.parse("v: !!map {a: 1}\n"))
+  match field(root, "v") {
+    Tagged(tag, inner) => {
+      assert_eq(tag, "!!map")
+      let mapping = mapping_of(inner)
+      match field(mapping, "a") {
+        Scalar(text) => assert_eq(text, "1")
+        _ => fail("expected scalar")
+      }
+    }
+    _ => fail("expected tagged value")
+  }
+}
+
+///|
+test "anchor on sequence" {
+  let root = mapping_of(@yaml12.parse("base: &b\n  - 1\n  - 2\ncopy: *b\n"))
+  let copy = sequence_of(field(root, "copy"))
+  assert_eq(copy.length(), 2)
+}
+
+///|
+test "multi document second document" {
+  let docs = @yaml12.parse_all("---\na: 1\n---\nb: 2\n")
+  let second = mapping_of(docs[1])
+  match field(second, "b") {
+    Scalar(text) => assert_eq(text, "2")
+    _ => fail("expected scalar")
+  }
+}
