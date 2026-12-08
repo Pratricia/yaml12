@@ -97,6 +97,53 @@ Against `yaml-test-suite` `data-2022-01-17` (333 cases):
 The parser is intentionally lenient today: it accepts most valid documents,
 but does not yet reject every invalid one.
 
+## Proposal
+
+### Basic information
+
+- Project: **yaml12: a full-featured YAML 1.2 parser and emitter for MoonBit**
+- Participant: Pratricia
+- Repository: https://github.com/Pratricia/yaml12
+- Direction: MoonBit configuration parsing infrastructure / developer tooling
+- Porting project: no (original implementation)
+
+### Summary
+
+MoonBit's existing `moonbit-community/yaml` is a simplified subset oriented
+around converting JSON-like data. It does not handle anchors, tags,
+multi-document streams, merge keys or block scalars, which real configuration
+files rely on. `yaml12` is the complete counterpart: it implements those
+features, ships a `YamlValue` model, YAML and JSON emitters, and a CLI.
+
+### Scope
+
+In scope:
+
+- block mappings and sequences, flow collections, quoted scalars
+- block scalars with chomping
+- anchors/aliases, tags, multi-document streams, merge keys
+- YAML and JSON output, CLI
+- unit tests, real-world examples, conformance runner, CI
+
+Out of scope:
+
+- the full YAML 1.1 type system
+- complex keys (`? key`)
+- editors, UI, network services
+- API compatibility with the existing yaml package
+
+### Verification
+
+- 34 unit tests, all passing
+- `moon check --deny-warn` clean on Linux, macOS and Windows
+- yaml-test-suite data-2022-01-17: valid 251/255 (98.4%), overall 251/333 (75.4%)
+
+### References
+
+- YAML 1.2 specification: https://yaml.org/spec/1.2.2/
+- yaml-test-suite: https://github.com/yaml/yaml-test-suite
+- yaml-rust2: https://github.com/Ethiraric/yaml-rust2
+
 ## Review checklist
 
 | Requirement | Status |
