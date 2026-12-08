@@ -1,0 +1,18 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "username/yaml12"
+
+// Values
+pub fn parse(String) -> Array[(String, YamlValue)] raise
+
+pub fn render(Array[(String, YamlValue)]) -> String
+
+// Errors
+
+// Types and methods
+pub enum YamlValue {
+  Scalar(String)
+}
+
+// Type aliases
+
+// Traits

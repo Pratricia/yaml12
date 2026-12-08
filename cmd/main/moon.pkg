@@ -1,0 +1,5 @@
+import {
+  "username/yaml12" @lib,
+}
+
+pkgtype(kind: "executable")
