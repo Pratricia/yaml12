@@ -2,7 +2,6 @@ import {
   "Pratricia/yaml12" @lib,
   "moonbitlang/core/builtin",
   "moonbitlang/core/env",
-  "moonbitlang/core/async/fs",
 }
 
 pkgtype(kind: "executable")

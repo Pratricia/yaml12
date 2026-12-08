@@ -91,6 +91,7 @@ anchor/alias scope and cycles.
 
 ```bash
 moon run cmd/main
+moon run cmd/main -- "name: yaml12"
 moon test
 ```
 

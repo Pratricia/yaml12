@@ -1,15 +1,15 @@
 ///|
 /// yaml12 CLI.
 ///
-/// With a path:
-///   moon run cmd/main -- tests/sample.yaml
-/// prints JSON for that file.
+/// With a YAML string argument:
+///   moon run cmd/main -- "name: yaml12"
+/// prints JSON for that document.
 ///
-/// Without a path it prints a built-in sample as JSON and YAML.
-async fn main {
+/// Without an argument it prints a built-in sample as JSON and YAML.
+fn main {
   let args = @env.args()
   let input = if args.length() > 1 {
-    @fs.read_text(args[1])
+    args[1]
   } else {
     "# sample config\nname: yaml12\nversion: 0.1.0\nmeta:\n  tags:\n    - yaml\n    - parser\n  flow: {a: 1, b: [x, y]}\nbase: &b\n  x: 1\ncopy: *b\n"
   }

@@ -1,4 +1,4 @@
-# Run the official yaml-test-suite (data-2022-01-17) against the yaml12 CLI.
+﻿# Run the official yaml-test-suite (data-2022-01-17) against the yaml12 CLI.
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File scripts/conformance.ps1
 #   powershell -ExecutionPolicy Bypass -File scripts/conformance.ps1 -Limit 20
@@ -35,7 +35,8 @@ $failed = @()
 foreach ($case in $cases) {
   $file = Join-Path $case.FullName "in.yaml"
   $isErrorCase = Test-Path (Join-Path $case.FullName "error")
-  $output = & moon run cmd/main -- $file 2>&1 | Out-String
+  $content = Get-Content -Raw -Encoding UTF8 $file
+  $output = & moon run cmd/main -- $content 2>&1 | Out-String
   $parseError = $output -match "parse error"
 
   if ($isErrorCase) {
@@ -56,3 +57,4 @@ if ($failed.Count -gt 0) {
   Write-Host "first failures:"
   $failed | Select-Object -First 20 | ForEach-Object { Write-Host ("  " + $_) }
 }
+
